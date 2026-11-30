@@ -27,7 +27,7 @@
   const GATHER_SECONDS = 1.3;    // sparks flying together into the ball
   const HOLD_SECONDS = 1;        // basketball stays on screen
   const FADE_SECONDS = 0.6;      // basketball fades away
-  const HUES = [0, 25, 45, 120, 170, 200, 270, 310]; // firework colors (spots on the color wheel)
+  const HUES = [0, 355, 120, 140, 45]; // Christmas firework colors: red, green, gold (spots on the color wheel)
   const MAX_SPARKS = 900;        // cap so phones stay smooth
 
   // ---------- Should it play? ----------
