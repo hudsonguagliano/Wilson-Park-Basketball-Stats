@@ -68,6 +68,7 @@
       --glow-strong: rgba(194, 65, 12, 0.55);
       --glow-soft: rgba(194, 65, 12, 0.18);
       --glow-clear: rgba(194, 65, 12, 0);  /* where the glow fades out */
+      --glow-height: 55%;       /* how far down the page the Home glow reaches */
       --tab-active: #f97316;    /* active tab text (the tab bar is always dark) */
       --tab-line: #c2410c;      /* line above the active tab */
       --focus-ring: #f97316;    /* outline when using a keyboard */
@@ -106,6 +107,7 @@
       --glow-strong: rgba(21, 128, 61, 0.5);  /* pine-green glow on Home */
       --glow-soft: rgba(21, 128, 61, 0.16);
       --glow-clear: rgba(21, 128, 61, 0);
+      --glow-height: 65%;       /* green reaches about 10% further down the page */
       --tab-active: #16a34a;
       --tab-line: #f01414;
       --focus-ring: #16a34a;
@@ -177,7 +179,7 @@
       position: fixed; /* stays put and fills the whole screen */
       inset: 0;
       z-index: -1;     /* sits behind everything */
-      background: radial-gradient(ellipse 100% 55% at 50% 0%,
+      background: radial-gradient(ellipse 100% var(--glow-height) at 50% 0%,
         var(--glow-strong) 0%, var(--glow-soft) 55%, var(--glow-clear) 100%);
     }
 
