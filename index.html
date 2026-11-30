@@ -16,6 +16,33 @@
     } catch (e) { /* storage blocked: just use dark */ }
   </script>
 
+  <!-- Christmas colors: on between these two dates, orange the rest of the year.
+       Runs before the page draws, so there's no orange flash. -->
+  <script>
+    // ---- CHRISTMAS THEME DATES (month-day, both days included) ----
+    // Change these two lines to move the Christmas colors.
+    // A range across New Year works too, e.g. "12-15" to "01-06".
+    const CHRISTMAS_START = "12-01";
+    const CHRISTMAS_END   = "12-31";
+
+    // Is month-day "MM-DD" inside the range? (handles ranges across New Year)
+    function inChristmasRange(monthDay) {
+      return CHRISTMAS_START <= CHRISTMAS_END
+        ? monthDay >= CHRISTMAS_START && monthDay <= CHRISTMAS_END
+        : monthDay >= CHRISTMAS_START || monthDay <= CHRISTMAS_END;
+    }
+
+    (function () {
+      // Preview any time: add ?theme=christmas or ?theme=orange to the address
+      const forced = new URLSearchParams(location.search).get("theme");
+      const now = new Date(); // the visitor's own date
+      const today = String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(now.getDate()).padStart(2, "0");
+      const christmas = forced === "christmas" || (forced !== "orange" && inChristmasRange(today));
+      if (christmas) document.documentElement.dataset.season = "christmas";
+    })();
+  </script>
+
   <!-- ============ STYLE: how the page looks ============ -->
   <style>
     /* ---- All the colors, in one place ----
@@ -40,6 +67,10 @@
       --lose: #f87171;          /* red, losing score */
       --glow-strong: rgba(194, 65, 12, 0.55);
       --glow-soft: rgba(194, 65, 12, 0.18);
+      --glow-clear: rgba(194, 65, 12, 0);  /* where the glow fades out */
+      --tab-active: #f97316;    /* active tab text (the tab bar is always dark) */
+      --tab-line: #c2410c;      /* line above the active tab */
+      --focus-ring: #f97316;    /* outline when using a keyboard */
     }
     /* Light mode: the original light colors */
     :root[data-theme="light"] {
@@ -60,6 +91,32 @@
       --lose: #b91c1c;
       --glow-strong: rgba(194, 65, 12, 0.22);
       --glow-soft: rgba(194, 65, 12, 0.07);
+    }
+
+    /* ---- Christmas colors (Dec 1 - Dec 31; dates are in the script at the top) ----
+       Only swaps the orange accents: green, with red for the headline,
+       the little bar under it, and the active-tab line.
+       Delete these two blocks to go back to orange all year. */
+    :root[data-season="christmas"] {
+      --orange: #dc2626;        /* red: "MONDAY NIGHT" headline + accent bar */
+      --orange-bright: #16a34a; /* green: card arrows */
+      --title-orange: #22c55e;  /* green: card titles, Back button, MVP line */
+      --chip-bg: rgba(34, 197, 94, 0.15);
+      --chip-text: #86efac;
+      --glow-strong: rgba(21, 128, 61, 0.5);  /* pine-green glow on Home */
+      --glow-soft: rgba(21, 128, 61, 0.16);
+      --glow-clear: rgba(21, 128, 61, 0);
+      --tab-active: #16a34a;
+      --tab-line: #dc2626;
+      --focus-ring: #16a34a;
+    }
+    :root[data-season="christmas"][data-theme="light"] {
+      --orange: #b91c1c;
+      --title-orange: #166534;
+      --chip-bg: #dcfce7;
+      --chip-text: #166534;
+      --glow-strong: rgba(21, 128, 61, 0.2);
+      --glow-soft: rgba(21, 128, 61, 0.06);
     }
 
     body {
@@ -100,7 +157,7 @@
       background: var(--card-active);
     }
     .theme-toggle:focus-visible {
-      outline: 3px solid #f97316;
+      outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
     .theme-toggle svg {
@@ -121,7 +178,7 @@
       inset: 0;
       z-index: -1;     /* sits behind everything */
       background: radial-gradient(ellipse 100% 55% at 50% 0%,
-        var(--glow-strong) 0%, var(--glow-soft) 55%, rgba(194, 65, 12, 0) 100%);
+        var(--glow-strong) 0%, var(--glow-soft) 55%, var(--glow-clear) 100%);
     }
 
     #home {
@@ -273,7 +330,7 @@
       background: var(--card-active);
     }
     .card-tap:focus-visible {
-      outline: 3px solid #f97316;
+      outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
     /* Title on the left, small arrow on the right */
@@ -634,8 +691,8 @@
       cursor: pointer;
     }
     .tab-bar button.active {
-      color: #f97316;              /* brighter orange so small text is easy to read */
-      border-top-color: #c2410c;   /* logo orange line above the active tab */
+      color: var(--tab-active);       /* brighter orange so small text is easy to read */
+      border-top-color: var(--tab-line); /* logo orange line above the active tab */
       font-weight: bold;
     }
   </style>
