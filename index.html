@@ -545,6 +545,31 @@
       font-size: 1.15rem;
       margin: 0 0 8px;
     }
+    /* Champions banner above the bracket (only once there's a champion) */
+    .champion-banner {
+      margin: 0 0 14px;
+      padding: 14px 12px;
+      border-radius: 10px;
+      background: var(--chip-bg);
+      text-align: center;
+    }
+    .champion-banner img {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 0 0 12px;
+    }
+    .champion-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+      text-transform: uppercase; /* all caps */
+      color: var(--title-orange);
+    }
     /* Too wide for a phone? It scrolls sideways inside this box only */
     .bracket-scroll {
       overflow-x: auto;
@@ -792,6 +817,7 @@
     <!-- Playoff bracket. The JavaScript below draws it from the playoffs list. -->
     <div class="bracket-box">
       <h2>Playoffs</h2>
+      <div id="champion-banner"></div>
       <div class="bracket-scroll">
         <div class="bracket" id="playoff-bracket"></div>
       </div>
@@ -1256,12 +1282,34 @@
         html += slot(2, 2 + s * 2, 2, `fed ${s === 0 ? "feed-top" : "feed-bottom"}`, bracketGameHTML(game));
       });
 
-      // Championship: TBD until each semifinal has a winner
+      html += slot(3, 2, 4, "fed", bracketGameHTML(championshipGame()));
+      return html;
+    }
+
+    // The championship game, with any "TBD" team filled in from the
+    // semifinal winners (still "TBD" until that semifinal has a score)
+    function championshipGame() {
+      const sf = playoffs.find(r => r.round === "Semifinals");
+      const final = playoffs.find(r => r.round === "Championship");
       const [time, team1, score1, team2, score2] = final.games[0];
       const fromSemi = (team, semi) => team !== "TBD" ? team : (winnerOf(semi) ?? "TBD");
-      html += slot(3, 2, 4, "fed", bracketGameHTML(
-        [time, fromSemi(team1, sf.games[0]), score1, fromSemi(team2, sf.games[1]), score2]));
-      return html;
+      return [time, fromSemi(team1, sf.games[0]), score1, fromSemi(team2, sf.games[1]), score2];
+    }
+
+    // ---------- Champions banner (above the bracket) ----------
+    // Appears by itself once the championship has a final score.
+    // The team name comes from the data, e.g. "LAGO BOYS · FALL 2026 CHAMPIONS".
+    const CHAMPION_PHOTO = ""; // team photo file, e.g. "champions.jpg" ("" = no photo)
+
+    function championBannerHTML() {
+      const champion = winnerOf(championshipGame());
+      if (!champion || champion === "TBD") return "";
+      const name = champion.replace(/^#\d+\s+/, ""); // drop the seed: "#1 Lago Boys" -> "Lago Boys"
+      const photo = CHAMPION_PHOTO
+        ? `<img src="${CHAMPION_PHOTO}" alt="${name}, ${SEASON} champions">`
+        : "";
+      return `<div class="champion-banner">${photo}
+        <p class="champion-title">🏆 ${name} · ${SEASON} Champions</p></div>`;
     }
 
     // Each team's regular-season record so far, updated game by game from
@@ -1354,6 +1402,7 @@
       buildLeaders("alltime-leaders", allTimeRanked, allTimeCategories, 10, showAllTimeFull);
       document.getElementById("alltime-leaders").innerHTML += awardsCardHTML();
 
+      document.getElementById("champion-banner").innerHTML = championBannerHTML();
       document.getElementById("playoff-bracket").innerHTML = bracketHTML();
       document.getElementById("schedule-weeks").innerHTML = scheduleHTML();
       showStandings();
