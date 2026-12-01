@@ -587,6 +587,7 @@
       column-gap: var(--col-gap);
       row-gap: var(--row-gap);
       width: max-content;
+      margin: 0 auto; /* centered when there's room; scrolls from the left on phones */
     }
     .bk-round {
       font-size: 0.75rem;
@@ -1300,7 +1301,7 @@
     // ---------- Champions banner (above the bracket) ----------
     // Appears by itself once the championship has a final score.
     // The team name comes from the data, e.g. "LAGO BOYS · FALL 2026 CHAMPIONS".
-    const CHAMPION_PHOTO = "champions.jpg"; // team photo file ("" = no photo)
+    const CHAMPION_PHOTO = ""; // team photo file, e.g. "champions.jpg" ("" = no photo)
 
     function championBannerHTML() {
       const champion = winnerOf(championshipGame());
