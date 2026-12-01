@@ -553,14 +553,54 @@
       background: var(--chip-bg);
       text-align: center;
     }
-    .champion-banner img {
+    /* Team photo under the bracket, with the caption over the bottom of it */
+    .champion-photo {
+      position: relative;
+      max-width: 560px; /* doesn't get huge on big screens */
+      margin: 16px auto 0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .champion-photo img {
       display: block;
       width: 100%;
-      max-width: 560px;  /* whole photo shows; doesn't get huge on big screens */
       height: auto;
       aspect-ratio: 1000 / 623; /* saves its space while loading, so nothing jumps */
-      border-radius: 8px;
-      margin: 0 auto 12px;
+    }
+    .champion-photo figcaption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 40px 14px 12px;
+      /* dark fade at the bottom so the white words are easy to read on any photo */
+      background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8));
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .cp-big {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+    }
+    .cp-big::before { /* short accent bar above the words (red at Christmas) */
+      content: "";
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--orange);
+      margin-bottom: 6px;
+    }
+    .cp-small {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      opacity: 0.85;
     }
     .champion-title {
       margin: 0;
@@ -823,6 +863,7 @@
       <div class="bracket-scroll">
         <div class="bracket" id="playoff-bracket"></div>
       </div>
+      <div id="champion-photo"></div>
     </div>
     <div class="standings">
       <!-- The JavaScript below fills in the heading and rows from the game scores -->
@@ -1298,20 +1339,36 @@
       return [time, fromSemi(team1, sf.games[0]), score1, fromSemi(team2, sf.games[1]), score2];
     }
 
-    // ---------- Champions banner (above the bracket) ----------
-    // Appears by itself once the championship has a final score.
+    // ---------- Champions banner (above the bracket) + team photo (below it) ----------
+    // Both appear by themselves once the championship has a final score.
     // The team name comes from the data, e.g. "LAGO BOYS · FALL 2026 CHAMPIONS".
-    const CHAMPION_PHOTO = ""; // team photo file, e.g. "champions.jpg" ("" = no photo)
+    const CHAMPION_PHOTO = "champions.jpg";            // team photo under the bracket ("" = no photo)
+    const CHAMPION_PHOTO_CAPTION = "6-Time Champions"; // big words on the photo
+
+    // The champion's name without the seed ("#1 Lago Boys" -> "Lago Boys"), or null
+    function championName() {
+      const champion = winnerOf(championshipGame());
+      if (!champion || champion === "TBD") return null;
+      return champion.replace(/^#\d+\s+/, "");
+    }
 
     function championBannerHTML() {
-      const champion = winnerOf(championshipGame());
-      if (!champion || champion === "TBD") return "";
-      const name = champion.replace(/^#\d+\s+/, ""); // drop the seed: "#1 Lago Boys" -> "Lago Boys"
-      const photo = CHAMPION_PHOTO
-        ? `<img src="${CHAMPION_PHOTO}" alt="${name}, ${SEASON} champions">`
-        : "";
-      return `<div class="champion-banner">${photo}
+      const name = championName();
+      if (!name) return "";
+      return `<div class="champion-banner">
         <p class="champion-title">🏆 ${name} · ${SEASON} Champions</p></div>`;
+    }
+
+    function championPhotoHTML() {
+      const name = championName();
+      if (!name || !CHAMPION_PHOTO) return "";
+      return `<figure class="champion-photo">
+        <img src="${CHAMPION_PHOTO}" alt="${name}, ${SEASON} champions, with the trophy" loading="lazy">
+        <figcaption>
+          <span class="cp-big">${CHAMPION_PHOTO_CAPTION}</span>
+          <span class="cp-small">${name} · ${SEASON}</span>
+        </figcaption>
+      </figure>`;
     }
 
     // Each team's regular-season record so far, updated game by game from
@@ -1405,6 +1462,7 @@
       document.getElementById("alltime-leaders").innerHTML += awardsCardHTML();
 
       document.getElementById("champion-banner").innerHTML = championBannerHTML();
+      document.getElementById("champion-photo").innerHTML = championPhotoHTML();
       document.getElementById("playoff-bracket").innerHTML = bracketHTML();
       document.getElementById("schedule-weeks").innerHTML = scheduleHTML();
       showStandings();
