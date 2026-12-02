@@ -80,7 +80,6 @@ A full security audit, including what was found, what was fixed and how each fix
 - **Automatic stat imports:** pull stats from the league's site after each game instead of copying them in by hand.
 - **Team pages:** each team's roster and schedule.
 - **Stricter security policy:** move the in-page scripts into their own files so the browser can block all inline code.
-- **Clean up:** delete the old backup data files now that Supabase holds the stats.
 
 ## Credits
 
