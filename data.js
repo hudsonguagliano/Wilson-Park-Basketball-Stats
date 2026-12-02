@@ -15,13 +15,36 @@ let leagueAwards = [];   // the League Awards card
 let schedule = [];       // regular-season weeks: { week, date, mvp, games }
 let playoffs = [];       // playoff rounds: { round, date, note, games }
 
-// Read rows from one table through Supabase's REST API
+// Make database text safe to put into the page as HTML.
+// Turns characters like < > & " ' into their harmless display versions,
+// so a name like "<img onerror=...>" shows up as plain text instead of
+// running as code. Numbers, true/false and empty values pass through
+// unchanged; lists and rows are made safe all the way down.
+function makeSafe(value) {
+  if (typeof value === "string") {
+    return value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  if (Array.isArray(value)) return value.map(makeSafe);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, makeSafe(v)]));
+  }
+  return value;
+}
+
+// Read rows from one table through Supabase's REST API.
+// Everything that comes back goes through makeSafe, so the page never
+// inserts raw database text.
 async function readTable(query) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
   });
   if (!response.ok) throw new Error(`Supabase answered ${response.status} for ${query}`);
-  return response.json();
+  return makeSafe(await response.json());
 }
 
 // "2026-09-28" -> "9/28/2026"
